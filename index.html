@@ -119,6 +119,8 @@ svg.plot{width:100%;height:auto;display:block;background:#fff;border-radius:8px;
 .newg{display:inline-grid;grid-template-columns:34px repeat(5,26px);row-gap:2px;margin-top:6px;font-weight:700;font-size:17px;align-items:center}
 .newg .nl{font-weight:400;font-size:15px}.newg .nw{text-align:center}.newg .nc{background:#fef3c7;border-radius:4px}
 .steps{margin:4px 0 10px}.steps>summary{cursor:pointer;color:#475569;font-size:14px;padding:4px 0;list-style:none}.steps>summary::-webkit-details-marker{display:none}.steps>summary:hover{color:var(--blue)}.steps[open]>summary{color:var(--blue);font-weight:600}.stepsin{border-left:3px solid #e2e8f0;padding-left:10px;margin:4px 0 8px}
+.tfi select.wide{width:100%;max-width:100%;white-space:normal}
+.tfgiven{font-size:15px;color:#334155}
 .aufg{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-top:8px}
 .part .pq{margin-bottom:8px}
 .plabel{font-weight:700;margin-right:4px}
@@ -752,7 +754,7 @@ function partUI0(p,i){
     case 'line': return `<div class="prow"><span class="m">y =</span><input class="inp" id="${id}_m" placeholder="m" autocomplete="off"><span class="m">· x +</span><input class="inp" id="${id}_b" placeholder="b" autocomplete="off"></div>${kp(id+'_m')}`;
     case 'multi': return p.fields.map((f,k)=>`<div class="prow"><span>${M(f.lab)}</span><input class="inp" style="flex:1;max-width:260px" id="${id}_v${k}" autocomplete="off" spellcheck="false" placeholder="Wert"><span class="muted" style="font-size:14px">${M(f.unit||'')}</span></div>`).join('')+kp(id+'_v0')+'<div class="muted" style="font-size:13px">Exakte Werte: Brüche wie 4/3, √(2), π/6, ln(2), e^(-2). Im Anwendungskontext dürfen Sie das Endergebnis sinnvoll runden.</div>';
     case 'mc': return `<div class="mc" id="${id}_mc">${p.opts.map((o,k)=>`<label><input type="radio" name="${id}" value="${k}"><span>${M(o)}</span></label>`).join('')}</div>`;
-    case 'tf': return p.items.map((it,k)=>`<div class="tfi"><div class="s"><b>${String.fromCharCode(65+k)}:</b> ${M(it.s)}</div><div class="prow"><select id="${id}_v${k}"><option value="">Die Aussage ist …</option><option value="w">wahr</option><option value="f">falsch</option>${p.nE?'<option value="n">nicht entscheidbar</option>':''}</select></div><div class="prow"><select id="${id}_r${k}" class="wide"><option value="">Begründung wählen …</option>${it.r.map((r,j)=>`<option value="${j}">${r.replace(/\$/g,'')}</option>`).join('')}</select></div></div>`).join('');
+    case 'tf': return p.items.map((it,k)=>`<div class="tfi"><div class="s"><b>${String.fromCharCode(65+k)}:</b> ${M(it.s)}</div>${p.given?`<div class="prow"><input type="hidden" id="${id}_v${k}" value="${it.a}"><span class="tfgiven">Die Aussage ist <b>${{w:'wahr',f:'falsch',n:'nicht entscheidbar'}[it.a]}</b>.</span></div>`:`<div class="prow"><select id="${id}_v${k}"><option value="">Die Aussage ist …</option><option value="w">wahr</option><option value="f">falsch</option>${p.nE?'<option value="n">nicht entscheidbar</option>':''}</select></div>`}<div class="prow"><select id="${id}_r${k}" class="wide"><option value="">Begründung wählen …</option>${it.r.map((r,j)=>`<option value="${j}">${r.replace(/\$/g,'')}</option>`).join('')}</select></div></div>`).join('');
     case 'gpick': return `<div class="gopts" id="${id}_g">${p.graphs.map((g,k)=>`<div class="gopt" data-k="${k}">${String.fromCharCode(65+k)}${plot({x:p.x,y:p.y,xt:p.xt,h:230,w:300,fns:[{f:g,c:COL.f}]})}</div>`).join('')}</div>`;
   }
 }
@@ -922,7 +924,7 @@ function checkPart2(p,i){const id='p'+i;
     p.items.forEach((it,k)=>{const v=$(`#${id}_v${k}`),r=$(`#${id}_r${k}`);if(!v.value||r.value==='')miss=true;
       const vo=v.value===it.a, ro=+r.value===it.ro&&r.value!=='';setCls(v,v.value?(vo?'ok':'bad'):'');setCls(r,r.value!==''?(ro?'ok':'bad'):'');
       if(!vo||!ro){ok=false;if(v.value&&r.value!=='')msgs.push(`${String.fromCharCode(65+k)}: ${!vo?'Die Einschätzung stimmt nicht.':'Die Einschätzung stimmt, aber die Begründung passt nicht.'}`)}});
-    if(miss)return{ok:false,cls:'info',msg:'Bitte wählen Sie bei jeder Aussage eine Einschätzung und eine Begründung.'+(msgs.length?'<br>'+msgs.join('<br>'):'')};
+    if(miss)return{ok:false,cls:'info',msg:(p.given?'Bitte wählen Sie bei jeder Aussage eine Begründung.':'Bitte wählen Sie bei jeder Aussage eine Einschätzung und eine Begründung.')+(msgs.length?'<br>'+msgs.join('<br>'):'')};
     if(ok)return{ok:true,cls:'ok',msg:'Alles richtig begründet!'};
     return{ok:false,cls:'bad',msg:msgs.join('<br>')};
   }
@@ -1644,6 +1646,11 @@ const TASKS=[
  sk:{x:[0,12],y:[0,16],xt:1,yt:2,xl:'t',yl:'c(t)',dom:[0,12],show:['f'],flab:'K_c',fname:'Graph von c',pts:[pt(2,40/E,'H(2|40/e)'),pt(4,80/E**2,'W(4|80/e²)',{dx:44,dy:-2})]}},
 ];
 
+/* Argumentationsaufgaben: ★★ = Wahrheitswert vorgegeben, nur begründen; ★★★ = entscheiden und begründen */
+TASKS.filter(t=>t.th.includes('arg')&&t.parts.some(p=>p.type==='tf')).forEach(t=>{
+  const c=Object.assign({},t,{id:t.id+'b',lv:2,parts:t.parts.map(p=>p.type!=='tf'?p:Object.assign({},p,{given:true,
+    q:'Begründen Sie jeweils, weshalb die Aussage '+(p.nE?'wahr, falsch bzw. nicht entscheidbar':'wahr bzw. falsch')+' ist. Wählen Sie dazu die passende Begründung.'}))});
+  t.lv=3; TASKS.push(c)});
 /* Sortierung: Niveau → Kapitelreihenfolge (Thema) → Ableitungsregeln → Grad (P < E < T < K < Pr) */
 {const TO=['mono','ext','kr','wp','sp','arg','ak','fehler'],RO={P:0,E:1,T:2,K:3,Pr:4};
  const rr=t=>Math.max(0,...(t.rules||[]).map(r=>RO[r]));
