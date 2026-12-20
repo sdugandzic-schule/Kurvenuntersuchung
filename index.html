@@ -1461,7 +1461,7 @@ const TASKS=[
  sol:['$K_f$ hat waagrechte Tangenten bei $x=-1$ (Hochpunkt) und $x=1$ (Tiefpunkt) ⇒ Nullstellen von $f′$.','$K_f$ steigt für $x<-1$ und $x>1$ ⇒ dort $f′(x)>0$; dazwischen fällt $K_f$ ⇒ $f′(x)<0$.','Das passt nur zu Graph B.'],
  sk:{f:x=>x**3/3-x,x:[-3,3],y:[-3,3],xt:1,yt:1,show:['f','d1'],pts:[pt(-1,2/3,'H'),pt(1,-2/3,'T')]}},
 
-{id:'A5',title:'Vom Graphen von f′ zum Graphen von f',lv:3,th:['arg','ext'],rules:[],
+{id:'A5',title:'Vom Graphen von f′ zum Graphen von f',lv:1,th:['arg','ext'],rules:[],
  text:'Die Abbildung zeigt den Graphen der Ableitungsfunktion $f′$ einer Funktion $f$.',
  g:()=>({x:[-3,4],y:[-3,4],xt:1,yt:1,fns:[{f:x=>0.5*(x+1)*(x-2),c:COL.d1,lab:'f′',labx:3}]}),
  parts:[{type:'gpick',q:'Entscheiden Sie, welcher der Graphen A, B oder C ein Graph von $f$ sein kann.',x:[-3,4],y:[-3,4],xt:1,graphs:[x=>-(x**3/6-x*x/4-x)+0.5,x=>x**3/6+x*x/4-x,x=>x**3/6-x*x/4-x+0.5],ok:2,
