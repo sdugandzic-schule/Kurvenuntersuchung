@@ -639,7 +639,8 @@ function openTask(id){
   if($('#tnext'))$('#tnext').onclick=()=>openTask(vis[idx+1].id);
   bindParts(t);
   restoreTask(t);
-  let svT=null;const sv=()=>{clearTimeout(svT);svT=setTimeout(()=>saveTask(t),250)};v.addEventListener('input',sv);v.addEventListener('change',sv);v.addEventListener('click',sv);
+  if(!v._sv){let svT=null;v._sv=()=>{clearTimeout(svT);svT=setTimeout(()=>{if(CUR&&CUR.t)saveTask(CUR.t)},250)};v.addEventListener('input',v._sv);v.addEventListener('change',v._sv);v.addEventListener('click',v._sv)}
+  $$('#parts input.inp').forEach(i=>{i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.setAttribute('autocomplete','off');i.spellcheck=false});
   $('#tcheck').onclick=()=>checkTask(t);
   $('#thint').onclick=()=>{const hs=HS(t);if(CUR.hint<hs.length){CUR.hint++;$('#thints').innerHTML=hs.slice(0,CUR.hint).map((h,i)=>`<div class="hint"><b>Hilfe ${i+1}:</b> ${M(h)}${/Testwert/.test(h)?t.parts.filter(p=>p.type==='signs').map(p=>`<div style="margin-top:6px">${numberLine(p,false)}</div>`).join(''):''}</div>`).join('');}if(CUR.hint>=HS(t).length)$('#thint').textContent='💡 Alle Hilfen angezeigt'};
   $('#tsb').onclick=()=>openSB(t.th);
