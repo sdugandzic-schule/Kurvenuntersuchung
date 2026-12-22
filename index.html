@@ -120,6 +120,7 @@ svg.plot{width:100%;height:auto;display:block;background:#fff;border-radius:8px;
 .newg .nl{font-weight:400;font-size:15px}.newg .nw{text-align:center}.newg .nc{background:#fef3c7;border-radius:4px}
 .steps{margin:4px 0 10px}.steps>summary{cursor:pointer;color:#475569;font-size:14px;padding:4px 0;list-style:none}.steps>summary::-webkit-details-marker{display:none}.steps>summary:hover{color:var(--blue)}.steps[open]>summary{color:var(--blue);font-weight:600}.stepsin{border-left:3px solid #e2e8f0;padding-left:10px;margin:4px 0 8px}
 .tfi select.wide{width:100%;max-width:100%;white-space:normal}
+.btn.warnb{border-color:#dc2626;color:#b91c1c;background:#fef2f2}
 .tfgiven{font-size:15px;color:#334155}
 .aufg{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-top:8px}
 .part .pq{margin-bottom:8px}
@@ -631,7 +632,7 @@ function openTask(id){
    <div class="aufg">${t.parts.length>1?t.parts.map((p,i)=>`<p style="margin:6px 0;padding-left:24px;text-indent:-24px"><b style="display:inline-block;width:24px;text-indent:0">${String.fromCharCode(97+i)})</b>${M(p.q)}</p>`).join(''):`<p style="margin:6px 0">${M(t.parts[0].q)}</p>`}</div>
    <h3 style="margin-top:16px">Ihre Ergebnisse</h3>
    <div id="parts">${t.parts.map((p,i)=>`<div class="part" data-i="${i}">${t.parts.length>1?`<div class="pq"><span class="plabel">${String.fromCharCode(97+i)})</span></div>`:''}${partUI(p,i)}<div class="pfb"></div></div>`).join('')}</div>
-   <div class="tbtns"><button class="btn green" id="tcheck">Ergebnisse prüfen</button><button class="btn ghost" id="thint">💡 Hilfen zur Gesamtaufgabe (${HS(t).length})</button><button class="btn ghost" id="tsb">💬 Satzbausteine</button><button class="btn ghost" id="tsol">📘 Musterlösung</button></div>
+   <div class="tbtns"><button class="btn green" id="tcheck">Ergebnisse prüfen</button><button class="btn ghost" id="thint">💡 Hilfen zur Gesamtaufgabe (${HS(t).length})</button><button class="btn ghost" id="tsb">💬 Satzbausteine</button><button class="btn ghost" id="tsol">📘 Musterlösung</button><button class="btn ghost" id="treset" style="margin-left:auto">↺ Aufgabe zurücksetzen</button></div>
    <div id="thints"></div><div id="tsolbox" hidden></div>
   </div>`;
   $('#tback').onclick=closeTask;if(t.custom)$('#tback').textContent='← Zurück zur eigenen Funktion';
@@ -642,6 +643,9 @@ function openTask(id){
   if(!v._sv){let svT=null;v._sv=()=>{clearTimeout(svT);svT=setTimeout(()=>{if(CUR&&CUR.t)saveTask(CUR.t)},250)};v.addEventListener('input',v._sv);v.addEventListener('change',v._sv);v.addEventListener('click',v._sv)}
   $$('#parts input.inp').forEach(i=>{i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.setAttribute('autocomplete','off');i.spellcheck=false});
   $('#tcheck').onclick=()=>checkTask(t);
+  {const rb=$('#treset');let armed=null;rb.onclick=()=>{if(!armed){rb.textContent='Wirklich zurücksetzen? Nochmals klicken';rb.classList.add('warnb');armed=setTimeout(()=>{armed=null;rb.textContent='↺ Aufgabe zurücksetzen';rb.classList.remove('warnb')},4000);return}
+    clearTimeout(armed);try{localStorage.removeItem('kurv1_task_'+t.id)}catch(e){}if(SOLVED[t.id]){delete SOLVED[t.id];store.set('solved',SOLVED)}
+    const y=window.scrollY;openTask(t.id);try{localStorage.removeItem('kurv1_task_'+t.id)}catch(e){}window.scrollTo(0,0)}}
   $('#thint').onclick=()=>{const hs=HS(t);if(CUR.hint<hs.length){CUR.hint++;$('#thints').innerHTML=hs.slice(0,CUR.hint).map((h,i)=>`<div class="hint"><b>Hilfe ${i+1}:</b> ${M(h)}${/Testwert/.test(h)?t.parts.filter(p=>p.type==='signs').map(p=>`<div style="margin-top:6px">${numberLine(p,false)}</div>`).join(''):''}</div>`).join('');}if(CUR.hint>=HS(t).length)$('#thint').textContent='💡 Alle Hilfen angezeigt'};
   $('#tsb').onclick=()=>openSB(t.th);
   $('#tsol').onclick=()=>{const b=$('#tsolbox');if(b.hidden){b.innerHTML=`<div class="sol"><p><b>Musterlösung</b></p>${t.alt?`<div class="rbox gr" style="margin:6px 0 10px"><b>Bevorzugter Weg ohne Rechnung (über Transformationen):</b> ${M(t.alt)}</div><p><b>Alternativ rechnerisch${t.rules.includes('K')||t.id==='E8'?' (mit Kettenregel)':''}:</b></p>`:''}${t.sol.map(l=>`<p>${M(l)}</p>`).join('')}${t.parts.filter(p=>p.type==='signs').map(p=>`<div style="margin:8px 0">${numberLine(p,true)}</div>`).join('')}${t.sk?`<p><b>Informative Skizze</b></p><div style="max-width:620px">${sketch(t)}</div>${t.skNote?`<p class="muted">${M(t.skNote)}</p>`:''}`:''}</div>`;b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'nearest'})}else b.hidden=true};
